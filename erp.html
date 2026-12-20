@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Business Management System (Mini ERP) — Portfolio Suite</title>
+<meta name="description" content="Mini ERP demo: products, inventory, purchases, sales, invoices, receivables and low-stock alerts.">
+<link rel="stylesheet" href="style.css">
+<style>
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:10px 8px;border-bottom:1px solid #223254;text-align:left;vertical-align:top}
+  th{color:#9fb0cf;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+  .table-wrap{overflow-x:auto}
+  .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;border:1px solid #223254;background:#ffffff0a}
+  .badge.warn{color:#ffb020;border-color:#ffb02066}.badge.ok{color:#00d4a6;border-color:#00d4a666}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .msg{min-height:22px;color:#00d4a6}.msg.error{color:#ff7a7a}
+  #printArea{display:none}
+  @media print{
+    body>*{display:none!important}
+    #printArea{display:block!important;color:#111;background:#fff;padding:32px;font-family:Arial,sans-serif}
+    #printArea table th,#printArea table td{border-bottom:1px solid #ccc;color:#111}
+  }
+</style>
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="index.html">← Portfolio Suite</a>
+  <nav><a href="#dashboard">Dashboard</a><a href="#products">Products</a><a href="#sales">Sales</a><a href="#stock">Low stock</a></nav>
+  <button class="btn small ghost" id="resetDemo" type="button">Reset demo</button>
+</header>
+
+<main>
+  <section class="section" id="dashboard">
+    <p class="tag">Project 01 · Mini ERP</p>
+    <h1>Smart Business Management System</h1>
+    <p class="muted">One place for products, stock, purchases, sales, invoices and money still to collect — the daily headache of every small shop, wholesaler and distributor. Fictional demo data; everything you change is saved in your browser.</p>
+    <div class="kpis">
+      <div><small>Total sales</small><b id="kpiSales">₹0</b></div>
+      <div><small>Total purchases</small><b id="kpiPurchases">₹0</b></div>
+      <div><small>Receivables (outstanding)</small><b id="kpiReceivables">₹0</b></div>
+      <div><small>Low-stock items</small><b id="kpiLowStock">0</b></div>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+  </section>
+
+  <section class="section panel" id="products">
+    <h2>Products &amp; inventory</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>SKU</th><th>Product</th><th>Stock</th><th>Purchase price</th><th>Selling price</th><th>Tax</th><th>Status</th></tr></thead>
+      <tbody id="productRows"></tbody>
+    </table></div>
+
+    <div class="grid two" style="margin-top:22px">
+      <form class="form" id="productForm">
+        <h3>Add product</h3>
+        <label>SKU<input id="pSku" required placeholder="e.g. EL-009"></label>
+        <label>Name<input id="pName" required placeholder="Product name"></label>
+        <div class="grid two">
+          <label>Opening stock<input id="pStock" type="number" min="0" step="1" value="20" required></label>
+          <label>Tax %<input id="pTax" type="number" min="0" max="100" step="0.5" value="18" required></label>
+          <label>Purchase price (₹)<input id="pBuy" type="number" min="0" step="0.01" required></label>
+          <label>Selling price (₹)<input id="pSell" type="number" min="0" step="0.01" required></label>
+        </div>
+        <button class="btn" type="submit">Add product</button>
+      </form>
+
+      <form class="form" id="purchaseForm">
+        <h3>Record purchase (stock in)</h3>
+        <label>Product<select id="buyProduct" required></select></label>
+        <label>Quantity<input id="buyQty" type="number" min="1" step="1" value="10" required></label>
+        <p class="muted">Purchase value is calculated from the product's purchase price and added to total purchases.</p>
+        <button class="btn" type="submit">Record purchase</button>
+        <div class="result" id="purchaseResult">No purchase recorded yet this session.</div>
+      </form>
+    </div>
+  </section>
+
+  <section class="section panel" id="sales">
+    <h2>Create sale / invoice</h2>
+    <form class="form" id="saleForm">
+      <div class="grid two">
+        <label>Customer name<input id="sCustomer" required placeholder="e.g. Sharma Traders"></label>
+        <label>Product<select id="sProduct" required></select></label>
+        <label>Quantity<input id="sQty" type="number" min="1" step="1" value="1" required></label>
+        <label>Discount %<input id="sDiscount" type="number" min="0" max="100" step="0.5" value="0"></label>
+        <label>Payment
+          <select id="sPayment"><option value="paid">Paid in full</option><option value="partial">Partial payment</option></select>
+        </label>
+        <label>Amount paid now (₹, partial only)<input id="sPaid" type="number" min="0" step="0.01" value="0"></label>
+      </div>
+      <div class="result" id="salePreview">Choose a product to preview subtotal, discount, tax and total.</div>
+      <button class="btn" type="submit">Create invoice &amp; reduce stock</button>
+    </form>
+
+    <div class="row" style="margin-top:26px;justify-content:space-between">
+      <h3>Sales / invoices</h3>
+      <button class="btn small ghost" id="exportCsv" type="button">Export sales CSV</button>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Item</th><th>Total</th><th>Paid</th><th>Outstanding</th><th></th></tr></thead>
+      <tbody id="saleRows"></tbody>
+    </table></div>
+  </section>
+
+  <section class="section panel" id="stock">
+    <h2>Low-stock alerts</h2>
+    <p class="muted">Products at or below 10 units — reorder before you lose a sale.</p>
+    <div class="stack" id="lowStockList"></div>
+  </section>
+
+  <section class="section">
+    <div class="grid cards">
+      <article><h3>Problem solved</h3><p>Shops lose money to stock-outs, forgotten udhaar (credit) and manual billing errors. This ERP keeps stock, invoices and receivables in sync automatically.</p></article>
+      <article><h3>Skills shown</h3><p>CRUD, inventory logic, GST-style tax/discount maths, invoice generation, CSV export, localStorage persistence and form validation.</p></article>
+      <article><h3>Next step</h3><p>Move data to Supabase/Postgres with login, multi-user roles, supplier management and WhatsApp payment reminders.</p></article>
+    </div>
+  </section>
+</main>
+
+<div id="printArea" aria-hidden="true"></div>
+<script src="app.js"></script>
+<script src="erp.js"></script>
+</body>
+</html>

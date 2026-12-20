@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Resume Screening & Recruitment Tracker — Portfolio Suite</title>
+  <meta name="description" content="Evidence-based resume screening assistance with a manual recruitment pipeline. Assistance only — a human always decides." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="index.html"><span class="logo">P</span> Portfolio Suite</a>
+    <nav>
+      <a href="index.html">← All projects</a>
+      <a href="#job">Job</a><a href="#add">Add candidate</a><a href="#pipeline">Pipeline</a>
+    </nav>
+    <button class="btn small ghost" id="resetDemo" type="button">Reset demo</button>
+  </header>
+
+  <main id="top">
+    <section class="section">
+      <p class="eyebrow">Project 04 · HR Tech · Responsible AI</p>
+      <h1>AI-Assisted Resume Screening &amp; Recruitment Tracker</h1>
+      <p class="lead">Recruiters drown in resumes and keyword filters reject good people silently. This tool does the opposite: it shows <strong>evidence</strong> — the exact line from each resume that matches a required skill — and leaves every decision to a human.</p>
+      <div class="panel">
+        <strong>⚖️ Assistance only — human decides, never auto-reject.</strong>
+        <p class="muted">Match % is a reading aid, not a verdict. A low score can mean a differently-worded resume, not a weak candidate. This tool never uses protected traits (age, gender, religion, caste, nationality, photo, etc.) and never changes a candidate's status by itself — only the recruiter does.</p>
+      </div>
+      <div class="kpis" id="kpis"></div>
+    </section>
+
+    <section id="job" class="section panel">
+      <div class="section-head"><div><h2>Job requirements</h2><p class="muted">Edit these and every candidate is re-matched instantly.</p></div><span class="tag">1 open role</span></div>
+      <form id="jobForm" class="form">
+        <div class="grid two">
+          <label>Job title<input id="jobTitle" required maxlength="120"></label>
+          <label>Minimum experience (years)<input id="jobMinExp" type="number" min="0" max="40" step="0.5"></label>
+        </div>
+        <label>Required skills (comma-separated)
+          <input id="jobSkills" required placeholder="JavaScript, React, HTML, CSS, Git, REST APIs">
+        </label>
+        <button class="btn" type="submit">Save job &amp; re-match candidates</button>
+        <p class="muted" id="jobSaved" role="status"></p>
+      </form>
+    </section>
+
+    <section id="add" class="section panel">
+      <h2>Add candidate</h2>
+      <form id="candidateForm" class="form">
+        <div class="grid two">
+          <label>Name<input id="candName" required maxlength="120" placeholder="Candidate name"></label>
+          <label>Email<input id="candEmail" type="email" required maxlength="160" placeholder="candidate@example.com"></label>
+          <label>Years of experience<input id="candExp" type="number" min="0" max="50" step="0.5" required></label>
+          <label>Upload resume (.txt)
+            <input id="candFile" type="file" accept=".txt,text/plain">
+          </label>
+        </div>
+        <label>Resume text (paste, or upload a .txt above)
+          <textarea id="candResume" rows="7" required placeholder="Paste the candidate's resume text here…"></textarea>
+        </label>
+        <p class="muted">Roadmap: PDF/DOCX text extraction. For now, paste text or upload a .txt file — it is read in your browser and never uploaded anywhere.</p>
+        <button class="btn" type="submit">Add &amp; screen candidate</button>
+        <p class="muted" id="candError" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="pipeline" class="section">
+      <div class="section-head">
+        <div><h2>Recruitment pipeline</h2><p class="muted">Statuses change only when the recruiter changes them.</p></div>
+        <button class="btn small ghost" id="exportCsv" type="button">Export CSV</button>
+      </div>
+      <div class="grid two">
+        <label>Search<input id="search" type="search" placeholder="Name, email, skill…"></label>
+        <label>View
+          <select id="viewMode">
+            <option value="all">All candidates</option>
+            <option value="shortlist">Shortlist (Screening + Interview + Offer)</option>
+          </select>
+        </label>
+      </div>
+      <div class="filters" id="statusFilters" style="margin-top:14px">
+        <button data-filter="All" class="active" type="button">All</button>
+        <button data-filter="Applied" type="button">Applied</button>
+        <button data-filter="Screening" type="button">Screening</button>
+        <button data-filter="Interview" type="button">Interview</button>
+        <button data-filter="Offer" type="button">Offer</button>
+        <button data-filter="Rejected" type="button">Rejected</button>
+      </div>
+      <div id="candidateList" class="stack"></div>
+    </section>
+
+    <section class="section">
+      <h2>How the matching works (and its limits)</h2>
+      <div class="grid cards">
+        <article><h3>🔎 Evidence, not vibes</h3><p>Each matched skill quotes the resume line it came from, so a recruiter can verify in seconds.</p></article>
+        <article><h3>🧩 Missing ≠ unqualified</h3><p>Missing skills are listed as "not mentioned" — the candidate may simply not have written them down. Ask, don't assume.</p></article>
+        <article><h3>🚫 No protected traits</h3><p>Scoring uses only required skills and years of experience. Names, photos and demographics play no part.</p></article>
+        <article><h3>👤 Human in control</h3><p>Pipeline moves, notes and rejections are manual recruiter actions. Nothing is auto-rejected, ever.</p></article>
+        <article><h3>🗺️ Roadmap</h3><p>PDF/DOCX parsing, synonym matching (JS ↔ JavaScript), interview scheduling, email templates, team accounts.</p></article>
+        <article><h3>💾 Your data stays here</h3><p>Demo data is fictional and stored only in your browser's localStorage.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer>Portfolio Suite · Project 04 — Resume Screening &amp; Recruitment Tracker · Assistance only, human decides</footer>
+  <script src="app.js"></script>
+  <script src="resume.js"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Website Health, SEO & Performance Auditor — Portfolio Suite</title>
+  <meta name="description" content="Audit a single page for SEO and health signals: title, meta description, headings, mobile viewport, social tags and image alt text — with severity-rated fixes and scan history." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="index.html"><span class="logo">P</span> Portfolio Suite</a>
+    <nav>
+      <a href="index.html">← All projects</a>
+      <a href="#audit">Audit</a><a href="#results">Results</a><a href="#history">History</a>
+    </nav>
+    <a class="btn small" href="#audit">Run an audit</a>
+  </header>
+
+  <main id="top">
+    <section class="section" style="padding-top:48px">
+      <p class="eyebrow">Project 05 · SEO · Web performance · Serverless API</p>
+      <h1 style="font-size:clamp(32px,5vw,54px)">Website Health, SEO &amp; Performance Auditor</h1>
+      <p class="lead">Small businesses lose Google traffic for boring, fixable reasons: a missing meta description, three H1s, no mobile viewport. This auditor fetches one page server-side, scores its health signals, and turns every failure into a severity-rated fix you can act on today.</p>
+      <div class="chips">
+        <span>SEO audit</span><span>Meta tags</span><span>Heading structure</span><span>Mobile readiness</span>
+        <span>Social sharing</span><span>Scan history</span><span>CSV report</span>
+      </div>
+    </section>
+
+    <section id="audit" class="section panel">
+      <div class="section-head">
+        <div><h2>Audit a page</h2><p>Live server-side fetch via <code>/api/audit</code>. Nothing is stored on a server; history stays in your browser.</p></div>
+        <span class="tag">Live API</span>
+      </div>
+      <form id="auditForm" class="form" style="margin-top:16px">
+        <label>Page URL
+          <input id="auditUrl" type="url" placeholder="https://your-website.com" required>
+        </label>
+        <label class="check">
+          <input id="auditConsent" type="checkbox" required>
+          I own this site or have permission to audit it
+        </label>
+        <div class="row">
+          <button class="btn" type="submit" id="runBtn">Run audit</button>
+          <button class="btn ghost" type="button" id="sampleBtn">Try sample site</button>
+        </div>
+      </form>
+      <div id="auditStatus" class="stack" aria-live="polite"></div>
+    </section>
+
+    <section id="results" class="section" hidden>
+      <div class="grid two">
+        <div class="panel">
+          <h2>Health score</h2>
+          <div class="kpis">
+            <div><small>Score</small><b><span class="score" id="scoreValue">–</span>/100</b></div>
+            <div><small>HTTP status</small><b id="httpStatus">–</b></div>
+            <div><small>Checks passed</small><b id="passCount">–</b></div>
+            <div><small>Vs previous scan</small><b id="scoreDelta">First scan</b></div>
+          </div>
+          <p class="muted" id="auditedUrl"></p>
+          <div class="row">
+            <button class="btn small" id="exportCsv" type="button">Export CSV report</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Extracted data</h2>
+          <div id="extracted" class="stack"></div>
+        </div>
+      </div>
+
+      <div class="grid two" style="margin-top:18px">
+        <div class="panel">
+          <h2>❌ Needs fixing</h2>
+          <div id="failList" class="stack"></div>
+        </div>
+        <div class="panel">
+          <h2>✅ Passing</h2>
+          <div id="passList" class="stack"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="history" class="section panel">
+      <div class="section-head">
+        <div><h2>Scan history</h2><p>Stored locally in your browser. Re-audit the same URL to see your score change.</p></div>
+        <button class="btn small ghost" id="clearHistory" type="button">Clear history</button>
+      </div>
+      <div id="historyList" class="stack"></div>
+    </section>
+
+    <section class="section">
+      <h2>Honest limitations</h2>
+      <div class="grid cards">
+        <article><h3>Single page only</h3><p>This audits one URL's HTML — not your whole site, sitemap, backlinks, or Core Web Vitals from real users.</p></article>
+        <article><h3>Not penetration testing</h3><p>It reads public page markup like a search engine would. It does not test security, logins, or vulnerabilities.</p></article>
+        <article><h3>Performance varies</h3><p>Scores reflect the HTML at fetch time. JavaScript-rendered content, caching and server speed can change results between scans.</p></article>
+      </div>
+      <div class="panel hire">
+        <h3>What this project proves to an employer</h3>
+        <p>Serverless API design, safe server-side fetching (SSRF protection, timeouts, size caps), SEO fundamentals, severity-based prioritisation, local persistence with trend comparison, and CSV reporting.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>Project 05 · Website Health, SEO &amp; Performance Auditor · <a href="index.html">Back to Portfolio Suite</a></footer>
+  <script src="app.js"></script>
+  <script src="auditor.js"></script>
+</body>
+</html>

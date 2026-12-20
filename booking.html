@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Book an Appointment — Glow Studio Salon | Portfolio Suite</title>
+  <meta name="description" content="Appointment and booking management system demo: service and staff selection, live time slots, double-booking prevention, admin rescheduling, daily summary and CSV export." />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:8px}
+    .slot{padding:11px 8px;border-radius:11px;border:1px solid var(--line,#223254);background:#081020;color:var(--text,#eef3ff);cursor:pointer;font:inherit;font-weight:600}
+    .slot:hover:not(:disabled){border-color:var(--accent,#6c5cff)}
+    .slot.selected{background:linear-gradient(135deg,var(--accent,#6c5cff),#8b5cff);border-color:transparent;color:#fff}
+    .slot:disabled{opacity:.38;cursor:not-allowed;text-decoration:line-through}
+    .slot-note{font-size:13px}
+    .booking-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:12px}
+    .booking-actions label{flex:1;min-width:150px}
+    .status-confirmed{color:var(--accent2,#00d4a6);font-weight:700}
+    .status-cancelled{color:#ff7a7a;font-weight:700}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:16px 0}
+    .toolbar label{flex:1;min-width:160px}
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="index.html"><span class="logo">P</span> Portfolio Suite</a>
+    <nav>
+      <a href="index.html">← All projects</a>
+      <a href="#book">Book</a>
+      <a href="#admin">Admin</a>
+      <a href="#summary">Daily summary</a>
+    </nav>
+    <a class="btn small" href="#book">Book appointment</a>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Project 03 · Appointment &amp; Booking Management</p>
+        <h1>Glow Studio Salon, booked in under a minute.</h1>
+        <p class="lead">A fictional salon demo with real booking logic: pick a service and stylist, see only genuinely available time slots, and get a confirmation ID. Behind the scenes, the admin view can cancel or reschedule — and a freed slot becomes bookable again instantly. Closed on Sundays.</p>
+        <div class="chips">
+          <span>Live slot availability</span><span>Double-booking prevention</span><span>Reschedule &amp; cancel</span>
+          <span>Daily summary</span><span>CSV export</span><span>localStorage</span>
+        </div>
+      </div>
+      <aside class="hero-card" aria-label="Salon information">
+        <div class="card-head"><strong>Glow Studio Salon</strong><span class="live">● Demo data</span></div>
+        <div class="kpis">
+          <div><small>Open</small><b>10 AM – 7 PM</b></div>
+          <div><small>Closed</small><b>Sundays</b></div>
+          <div><small>Services</small><b>4</b></div>
+          <div><small>Stylists</small><b>3</b></div>
+        </div>
+        <p class="muted">Slots start hourly between 10:00 and 19:00. Longer services block the time they need, so a 2-hour colour can never overlap another client.</p>
+        <button class="btn ghost small" id="resetDemo" type="button">Reset demo data</button>
+      </aside>
+    </section>
+
+    <section class="section" aria-label="Services and staff">
+      <h2>Services &amp; stylists</h2>
+      <p class="section-lead">Transparent pricing and durations — the same data that drives slot availability.</p>
+      <div class="grid cards" id="serviceCards"></div>
+      <div class="grid cards" id="staffCards" style="margin-top:18px"></div>
+    </section>
+
+    <section id="book" class="section panel">
+      <div class="section-head">
+        <div><h2>Book an appointment</h2><p>Booked slots for your chosen stylist and date are disabled automatically.</p></div>
+        <span class="tag">Public booking</span>
+      </div>
+      <form id="bookingForm" class="form" novalidate>
+        <div class="grid two">
+          <label>Service
+            <select id="serviceSelect" required></select>
+          </label>
+          <label>Stylist
+            <select id="staffSelect" required></select>
+          </label>
+        </div>
+        <label>Date
+          <input id="dateInput" type="date" required />
+        </label>
+        <div>
+          <strong>Available start times</strong>
+          <p class="muted slot-note" id="slotMessage" role="status"></p>
+          <div class="slot-grid" id="slotGrid" role="group" aria-label="Available time slots"></div>
+        </div>
+        <div class="grid two">
+          <label>Your name
+            <input id="customerName" type="text" placeholder="e.g. Ananya Gupta" autocomplete="name" required />
+          </label>
+          <label>Phone / WhatsApp
+            <input id="customerPhone" type="tel" placeholder="e.g. +91 98765 43210" autocomplete="tel" required />
+          </label>
+        </div>
+        <p class="muted slot-note" id="formError" role="alert"></p>
+        <button class="btn" type="submit">Confirm booking</button>
+      </form>
+      <div id="confirmation" class="stack" aria-live="polite"></div>
+    </section>
+
+    <section id="summary" class="section panel">
+      <div class="section-head">
+        <div><h2>Daily summary</h2><p>Confirmed bookings, cancellations and expected revenue for one day.</p></div>
+        <span class="tag">Admin</span>
+      </div>
+      <div class="toolbar">
+        <label>Summary date<input id="summaryDate" type="date" /></label>
+      </div>
+      <div class="kpis" id="summaryKpis"></div>
+      <div id="summaryByStaff" class="stack"></div>
+    </section>
+
+    <section id="admin" class="section panel">
+      <div class="section-head">
+        <div><h2>Admin — all bookings</h2><p>Filter, cancel (releases the slot) or reschedule to another available slot.</p></div>
+        <button class="btn small ghost" id="exportCsv" type="button">Export CSV</button>
+      </div>
+      <div class="toolbar">
+        <label>Filter by date<input id="filterDate" type="date" /></label>
+        <label>Status
+          <select id="filterStatus">
+            <option value="All">All statuses</option>
+            <option value="Confirmed">Confirmed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </label>
+        <button class="btn small ghost" id="clearFilters" type="button">Clear filters</button>
+      </div>
+      <p class="muted slot-note" id="adminMessage" role="status"></p>
+      <div id="bookingList" class="stack"></div>
+    </section>
+  </main>
+
+  <footer>Glow Studio Salon is fictional demo data · Project 03 of the Portfolio Suite · Bookings are stored only in your browser</footer>
+  <script src="app.js"></script>
+  <script src="booking.js"></script>
+</body>
+</html>
